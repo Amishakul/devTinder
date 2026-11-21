@@ -1,0 +1,15 @@
+POST, GET, DELETE, PATCH -> APIs and these are also known as HTTP methods.
+
+POST and PATCH APIs are the ones who needs strict data checks and validations.
+
+If we put required: True in the database schema, then the user needs to compulsorily enter that particular field otherwise mongoose will not allowed the insertion of that document into the database/collection.
+
+In order to create a "unique: true" validation in email field, first we need to delete any user in the document having duplicate email id and then we need to create a index with emailId attribute name and set it as unique.
+
+Thus, by doing this it will show the error in the postman: There is already a key present with the same email id in the document. So these are the checks we have kept on the database level.
+
+If you are defining empty array of string in the schema so by default mongodb creates an empty array in the database.
+
+Validate function will only work when we create new document, it does not work on existing document.
+
+We can add another object/argument known as timestamps to note the timestamp of the created document.

@@ -110,12 +110,12 @@ app.patch("/user", async (req, res) => {
     // console.log(data);
 
     try {
-        const user = await User.findByIdAndUpdate({ _id: userId }, data, {returnDocument: "before"});
+        const user = await User.findByIdAndUpdate({ _id: userId }, data, {returnDocument: "before", runValidators: true});
         console.log(user);
 
         res.send("User updated sucessfully")
     } catch (err) {
-        res.status(400).send("Something went wrong");
+        res.status(400).send("UPDATE FAILED:" + err.message);
     }
 });
 
