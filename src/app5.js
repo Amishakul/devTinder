@@ -103,13 +103,32 @@ app.delete("/user", async(req, res) => {
 
 
 // Update data of the user
-app.patch("/user", async (req, res) => {
-    const userId = req.body.userId // this is the req of user of containing user id
-    const data = req.body // this is the req of the user containing the whole json object, id, name, emailId
+app.patch("/user/:userId", async (req, res) => {
+    const userId = req.params?.userId; // this is the req of user of containing user id. 
+    // get the userId from the url of the api from the postman.
+
+    const data = req.body; // this is the req of the user containing the whole json object, id, name, emailId. 
+    
+    // get this informaton from the req.body of the postman.
     
     // console.log(data);
 
     try {
+
+        const ALLOWED_UPDATES = [
+        "photourl", "about", "gender", "age", "skills"]
+
+        // callback function
+        const isUpdateAllowed = Object.keys(data).every((k) => ALLOWED_UPDATES.includes(k));
+
+        if (!isUpdateAllowed) {
+            throw new Error("update not allowed");
+        }
+
+        if (data?.skills.length > 10) {
+            throw new Error("Skills cannot be more than 10")
+        }
+
         const user = await User.findByIdAndUpdate({ _id: userId }, data, {returnDocument: "before", runValidators: true});
         console.log(user);
 
