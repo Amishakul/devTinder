@@ -13,3 +13,5 @@ If you are defining empty array of string in the schema so by default mongodb cr
 Validate function will only work when we create new document, it does not work on existing document.
 
 We can add another object/argument known as timestamps to note the timestamp of the created document.
+
+npm install validator -> for validating email id
