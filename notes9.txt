@@ -1,0 +1,11 @@
+The password store in the database should be stored in hash/encrypted format.
+
+the data sent from the user i.e. from req.body is fetched to database from the post api "/signup".
+
+To encrypt the password install this library:  npm i bcrypt
+
+so npm bcrypt library contatins bcrypt.hash function/method which takes your password and a random string of salt with round = 10 and encrypts your password and generate hash of your password.
+
+bcrypt is a hashing alogrithm.
+
+Never ever trust req.body.

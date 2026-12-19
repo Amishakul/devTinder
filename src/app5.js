@@ -1,6 +1,8 @@
 const express = require("express");
 const connectDB = require("./config/database");
 const User = require("./models/user");
+const {validateSignUpData} = require("./utils/validation");
+const bcrypt = require("bcrypt");
 // we should first connect to database and then do app.listen. app.listen means you are starting your server, so before listening to any incoming request or starting your server establish the database connection.
 
 // create a server using express
@@ -23,18 +25,37 @@ app.use(express.json());
     //     password: "akshay@123"
     // }
 
+    try {
+    // Validation of the data
+    validateSignUpData(req);
+
+    const { firstName, lastName, emailId, password } = req.body
+
+    // Encrypt the password
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    console.log(passwordHash);
+
     // creating a new user with the above data. Creating a new instance of a User model. (creating a object)
 
 
     // I can create instance of the user model from the data received from this api. that is from this api request body, from the postman. 
 
-    const user = new User(req.body);
+    // const user = new User(req.body);
 
-    try{
+    // creating a new instance from User model/class by giving these fields, so any new field request other than this sent by the user will get ignore.
+     
+    const user = new User({
+        firstName,
+        lastName,
+        emailId,
+        password: passwordHash,
+    });
+
     await user.save(); // data save on to the database. A document gets created.
     res.send("User Added successfully!")
     } catch (err) {
-        res.status(400).send("Error saving the user:" + err.message);
+        res.status(400).send("ERROR : " + err.message);
     }
 
     // create new instance of our model User, add this database to that model, and then we will save that instance.
@@ -43,6 +64,34 @@ app.use(express.json());
 
     // const user = new User(userObj); another way of creating an instance from User model
 
+});
+
+
+
+app.post("/login", async (req, res) => {
+    try{
+        const { emailId, password } = req.body;
+
+
+        // first we will check whether the emailId entered by the user is present in the database or not.
+
+        const user = await User.findOne({emailId: emailId});
+        if (!user) {
+            throw new Error("Invalid credentials");
+        }
+
+        // password is the password from req.body. And user.password is the hash value of the password saved in the database during signing up the user.
+
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+
+        if(isPasswordValid) {
+            res.send("Login Successful!!!");
+        } else {
+            throw new Error("Invalid credentials");
+        }
+    } catch (err) {
+        res.status(400).send("ERROR : " + err.message);
+    }
 });
 
 
